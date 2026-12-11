@@ -6,6 +6,7 @@ type PickListProps = {
   quantities: Record<string, number>;
   checkedProductIds: string[];
   handleProductCheck: (productId: string, isChecked: boolean) => void;
+  handleClearPickList: () => void;
 };
 
 export default function PickList({
@@ -13,6 +14,7 @@ export default function PickList({
   quantities,
   checkedProductIds,
   handleProductCheck,
+  handleClearPickList,
 }: PickListProps) {
   return (
     <section aria-label="Products to pick">
@@ -41,6 +43,15 @@ export default function PickList({
             </li>
           ))}
         </ul>
+      )}
+      {productsToPick.length > 0 && (
+        <button
+          className="clear-list-button"
+          type="button"
+          onClick={handleClearPickList}
+        >
+          Clear list
+        </button>
       )}
     </section>
   );

@@ -74,6 +74,16 @@ export default function App() {
     }));
   }
 
+  function handleClearPickList() {
+    const shouldClearList = window.confirm(
+      "Clear all quantities and checkmarks for this visit?",
+    );
+
+    if (shouldClearList) {
+      setPickList({ quantities: {}, checkedProductIds: [] });
+    }
+  }
+
   function handleSearchChange(newSearchText: string) {
     setSearchText(newSearchText);
 
@@ -149,6 +159,7 @@ export default function App() {
           quantities={quantities}
           checkedProductIds={checkedProductIds}
           handleProductCheck={handleProductCheck}
+          handleClearPickList={handleClearPickList}
         />
       )}
     </main>
