@@ -77,3 +77,46 @@ input {
 .package-group li {
   padding: 0.4rem 0;
 }
+
+.package-group ul {
+  margin: 0;
+  padding: 0 0.75rem;
+  list-style: none;
+}
+
+.product-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid #ddd4d0;
+}
+
+.product-row small {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.quantity-controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quantity-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #938784;
+  border-radius: 0.5rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.quantity-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

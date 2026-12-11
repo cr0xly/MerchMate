@@ -3,21 +3,56 @@ import { useState } from "react";
 const productGroups = [
   {
     packageFormat: "12 × 355 mL cans",
-    productNames: ["Coca-Cola", "Coca-Cola Zero Sugar", "Sprite"],
+    products: [
+      { id: "coke-12-pack", name: "Coca-Cola", pickingUnit: "12-pack" },
+      {
+        id: "coke-zero-12-pack",
+        name: "Coca-Cola Zero Sugar",
+        pickingUnit: "12-pack",
+      },
+      { id: "sprite-12-pack", name: "Sprite", pickingUnit: "12-pack" },
+    ],
   },
   {
     packageFormat: "6 × 710 mL bottles",
-    productNames: ["Coca-Cola", "Canada Dry Ginger Ale"],
+    products: [
+      {
+        id: "coke-710",
+        name: "Coca-Cola",
+        pickingUnit: "case of four 6-packs",
+      },
+      {
+        id: "ginger-ale-710",
+        name: "Canada Dry Ginger Ale",
+        pickingUnit: "case of four 6-packs",
+      },
+    ],
   },
   {
     packageFormat: "2 L bottles",
-    productNames: ["Coca-Cola", "Fanta Orange"],
+    products: [
+      { id: "coke-2l", name: "Coca-Cola", pickingUnit: "bottle" },
+      { id: "fanta-orange-2l", name: "Fanta Orange", pickingUnit: "bottle" },
+    ],
   },
 ];
 
 export default function App() {
   const [searchText, setSearchText] = useState("");
   const [openPackageGroups, setOpenPackageGroups] = useState<string[]>([]);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+
+  function handleQuantityChange(productId: string, amount: number) {
+    setQuantities((previousQuantities) => {
+      const currentQuantity = previousQuantities[productId] ?? 0;
+      const nextQuantity = Math.max(0, currentQuantity + amount);
+
+      return {
+        ...previousQuantities,
+        [productId]: nextQuantity,
+      };
+    });
+  }
 
   function handleSearchChange(newSearchText: string) {
     setSearchText(newSearchText);
@@ -44,11 +79,11 @@ export default function App() {
   const matchingProductGroups = productGroups
     .map((productGroup) => ({
       packageFormat: productGroup.packageFormat,
-      productNames: productGroup.productNames.filter((productName) =>
-        productName.toLowerCase().includes(searchTerm),
+      products: productGroup.products.filter((product) =>
+        product.name.toLowerCase().includes(searchTerm),
       ),
     }))
-    .filter((productGroup) => productGroup.productNames.length > 0);
+    .filter((productGroup) => productGroup.products.length > 0);
 
   return (
     <main>
@@ -90,9 +125,37 @@ export default function App() {
 
             {isGroupOpen && (
               <ul>
-                {productGroup.productNames.map((productName) => (
-                  <li key={productName}>{productName}</li>
-                ))}
+                {productGroup.products.map((product) => {
+                  const quantity = quantities[product.id] ?? 0;
+
+                  return (
+                    <li className="product-row" key={product.id}>
+                      <div>
+                        <strong>{product.name}</strong>
+                        <small>Pick by {product.pickingUnit}</small>
+                      </div>
+
+                      <div className="quantity-controls">
+                        <button
+                          type="button"
+                          aria-label={`Decrease ${product.name}, ${productGroup.packageFormat}`}
+                          disabled={quantity === 0}
+                          onClick={() => handleQuantityChange(product.id, -1)}
+                        >
+                          −
+                        </button>
+                        <span>{quantity}</span>
+                        <button
+                          type="button"
+                          aria-label={`Increase ${product.name}, ${productGroup.packageFormat}`}
+                          onClick={() => handleQuantityChange(product.id, 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
