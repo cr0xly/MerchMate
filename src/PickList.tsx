@@ -1,4 +1,5 @@
 import type { Product } from "./catalog";
+import ProductPhoto from "./ProductPhoto";
 
 type PickListProps = {
   productsToPick: Product[];
@@ -29,10 +30,11 @@ export default function PickList({
                     handleProductCheck(product.id, event.target.checked)
                   }
                 />
+                <ProductPhoto photoFileName={product.photoFileName} />
                 <span>
                   <strong>{product.name}</strong>
                   <small>
-                    {quantities[product.id]} × {product.pickingUnit}
+                    {quantities[product.id]} x {product.pickingUnit}
                   </small>
                 </span>
               </label>

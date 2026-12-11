@@ -2,6 +2,7 @@ export type Product = {
   id: string;
   name: string;
   pickingUnit: string;
+  photoFileName?: string;
 };
 
 export type ProductGroup = {
@@ -26,9 +27,10 @@ export const productGroups: ProductGroup[] = [
     packageFormat: "6 × 710 mL bottles",
     products: [
       {
-        id: "coke-710",
-        name: "Coca-Cola",
+        id: "diet-coke-710",
+        name: "Coca-Cola Diet",
         pickingUnit: "case of four 6-packs",
+        photoFileName: "710-diet-coke.png",
       },
       {
         id: "ginger-ale-710",

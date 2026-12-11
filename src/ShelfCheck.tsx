@@ -1,4 +1,5 @@
 import type { ProductGroup } from "./catalog";
+import ProductPhoto from "./ProductPhoto";
 
 type ShelfCheckProps = {
   searchText: string;
@@ -59,9 +60,12 @@ export default function ShelfCheck({
 
                   return (
                     <li className="product-row" key={product.id}>
-                      <div>
-                        <strong>{product.name}</strong>
-                        <small>Pick by {product.pickingUnit}</small>
+                      <div className="product-info">
+                        <ProductPhoto photoFileName={product.photoFileName} />
+                        <div>
+                          <strong>{product.name}</strong>
+                          <small>Pick by {product.pickingUnit}</small>
+                        </div>
                       </div>
 
                       <div className="quantity-controls">
