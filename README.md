@@ -6,9 +6,11 @@ On **Shelf check**, search for a drink or browse by package size, then enter how
 
 ## Run it locally
 
+Install Node.js 22.12 or newer, which includes npm. Clone this repo or download and unzip it, then open a terminal in the project folder.
+
 ```sh
 npm install
 npm run dev
 ```
 
-Open the local address shown in the terminal.
+The first command downloads the packages the app needs. The second starts the app on your computer. Open the local address shown in the terminal.
