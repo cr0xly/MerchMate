@@ -1,0 +1,45 @@
+import type { Product } from "./catalog";
+
+type PickListProps = {
+  productsToPick: Product[];
+  quantities: Record<string, number>;
+  checkedProductIds: string[];
+  handleProductCheck: (productId: string, isChecked: boolean) => void;
+};
+
+export default function PickList({
+  productsToPick,
+  quantities,
+  checkedProductIds,
+  handleProductCheck,
+}: PickListProps) {
+  return (
+    <section aria-label="Products to pick">
+      {productsToPick.length === 0 ? (
+        <p>Add a quantity on Shelf check to start your pick list.</p>
+      ) : (
+        <ul className="pick-list">
+          {productsToPick.map((product) => (
+            <li key={product.id}>
+              <label className="pick-row">
+                <input
+                  type="checkbox"
+                  checked={checkedProductIds.includes(product.id)}
+                  onChange={(event) =>
+                    handleProductCheck(product.id, event.target.checked)
+                  }
+                />
+                <span>
+                  <strong>{product.name}</strong>
+                  <small>
+                    {quantities[product.id]} × {product.pickingUnit}
+                  </small>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -1,41 +1,7 @@
 import { useEffect, useState } from "react";
-
-const productGroups = [
-  {
-    packageFormat: "12 × 355 mL cans",
-    products: [
-      { id: "coke-12-pack", name: "Coca-Cola", pickingUnit: "12-pack" },
-      {
-        id: "coke-zero-12-pack",
-        name: "Coca-Cola Zero Sugar",
-        pickingUnit: "12-pack",
-      },
-      { id: "sprite-12-pack", name: "Sprite", pickingUnit: "12-pack" },
-    ],
-  },
-  {
-    packageFormat: "6 × 710 mL bottles",
-    products: [
-      {
-        id: "coke-710",
-        name: "Coca-Cola",
-        pickingUnit: "case of four 6-packs",
-      },
-      {
-        id: "ginger-ale-710",
-        name: "Canada Dry Ginger Ale",
-        pickingUnit: "case of four 6-packs",
-      },
-    ],
-  },
-  {
-    packageFormat: "2 L bottles",
-    products: [
-      { id: "coke-2l", name: "Coca-Cola", pickingUnit: "bottle" },
-      { id: "fanta-orange-2l", name: "Fanta Orange", pickingUnit: "bottle" },
-    ],
-  },
-];
+import { productGroups } from "./catalog";
+import PickList from "./PickList";
+import ShelfCheck from "./ShelfCheck";
 
 type SavedPickList = {
   quantities: Record<string, number>;
@@ -168,112 +134,22 @@ export default function App() {
       </nav>
 
       {activeView === "shelf" ? (
-        <>
-          <label htmlFor="product-search">Search products</label>
-          <input
-            id="product-search"
-            type="search"
-            value={searchText}
-            onChange={(event) => handleSearchChange(event.target.value)}
-            placeholder="Try Sprite"
-          />
-
-          {matchingProductGroups.length === 0 && <p>No products found.</p>}
-
-          {matchingProductGroups.map((productGroup) => {
-            const isGroupOpen = openPackageGroups.includes(
-              productGroup.packageFormat,
-            );
-
-            return (
-              <section
-                className="package-group"
-                key={productGroup.packageFormat}
-              >
-                <h2>
-                  <button
-                    type="button"
-                    aria-expanded={isGroupOpen}
-                    onClick={() =>
-                      handlePackageGroupClick(productGroup.packageFormat)
-                    }
-                  >
-                    {productGroup.packageFormat}
-                    <span aria-hidden="true">{isGroupOpen ? "−" : "+"}</span>
-                  </button>
-                </h2>
-
-                {isGroupOpen && (
-                  <ul>
-                    {productGroup.products.map((product) => {
-                      const quantity = quantities[product.id] ?? 0;
-
-                      return (
-                        <li className="product-row" key={product.id}>
-                          <div>
-                            <strong>{product.name}</strong>
-                            <small>Pick by {product.pickingUnit}</small>
-                          </div>
-
-                          <div className="quantity-controls">
-                            <button
-                              type="button"
-                              aria-label={`Decrease ${product.name}, ${productGroup.packageFormat}`}
-                              disabled={quantity === 0}
-                              onClick={() =>
-                                handleQuantityChange(product.id, -1)
-                              }
-                            >
-                              −
-                            </button>
-                            <span>{quantity}</span>
-                            <button
-                              type="button"
-                              aria-label={`Increase ${product.name}, ${productGroup.packageFormat}`}
-                              onClick={() =>
-                                handleQuantityChange(product.id, 1)
-                              }
-                            >
-                              +
-                            </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
-        </>
+        <ShelfCheck
+          searchText={searchText}
+          matchingProductGroups={matchingProductGroups}
+          openPackageGroups={openPackageGroups}
+          quantities={quantities}
+          handleSearchChange={handleSearchChange}
+          handlePackageGroupClick={handlePackageGroupClick}
+          handleQuantityChange={handleQuantityChange}
+        />
       ) : (
-        <section aria-label="Products to pick">
-          {productsToPick.length === 0 ? (
-            <p>Add a quantity on Shelf check to start your pick list.</p>
-          ) : (
-            <ul className="pick-list">
-              {productsToPick.map((product) => (
-                <li key={product.id}>
-                  <label className="pick-row">
-                    <input
-                      type="checkbox"
-                      checked={checkedProductIds.includes(product.id)}
-                      onChange={(event) =>
-                        handleProductCheck(product.id, event.target.checked)
-                      }
-                    />
-                    <span>
-                      <strong>{product.name}</strong>
-                      <small>
-                        {quantities[product.id]} × {product.pickingUnit}
-                      </small>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <PickList
+          productsToPick={productsToPick}
+          quantities={quantities}
+          checkedProductIds={checkedProductIds}
+          handleProductCheck={handleProductCheck}
+        />
       )}
     </main>
   );
