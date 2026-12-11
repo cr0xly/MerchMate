@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const productGroups = [
   {
@@ -37,21 +37,75 @@ const productGroups = [
   },
 ];
 
+type SavedPickList = {
+  quantities: Record<string, number>;
+  checkedProductIds: string[];
+};
+
+const storageKey = "merchmate-pick-list";
+
+function loadPickList(): SavedPickList {
+  try {
+    const savedList = localStorage.getItem(storageKey);
+
+    if (savedList) {
+      const parsedList = JSON.parse(savedList);
+
+      if (
+        parsedList?.quantities &&
+        Array.isArray(parsedList.checkedProductIds)
+      ) {
+        return parsedList;
+      }
+    }
+  } catch {
+    // Start with an empty list if the saved list can't be read.
+  }
+
+  return { quantities: {}, checkedProductIds: [] };
+}
+
 export default function App() {
   const [searchText, setSearchText] = useState("");
   const [openPackageGroups, setOpenPackageGroups] = useState<string[]>([]);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [activeView, setActiveView] = useState<"shelf" | "pick">("shelf");
+  const [pickList, setPickList] = useState(loadPickList);
+  const { quantities, checkedProductIds } = pickList;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(pickList));
+    } catch {
+      // The list still works while the page is open.
+    }
+  }, [pickList]);
 
   function handleQuantityChange(productId: string, amount: number) {
-    setQuantities((previousQuantities) => {
-      const currentQuantity = previousQuantities[productId] ?? 0;
+    setPickList((previousList) => {
+      const currentQuantity = previousList.quantities[productId] ?? 0;
       const nextQuantity = Math.max(0, currentQuantity + amount);
 
       return {
-        ...previousQuantities,
-        [productId]: nextQuantity,
+        quantities: {
+          ...previousList.quantities,
+          [productId]: nextQuantity,
+        },
+        checkedProductIds: previousList.checkedProductIds.filter(
+          (checkedId) => checkedId !== productId,
+        ),
       };
     });
+  }
+
+  function handleProductCheck(productId: string, isChecked: boolean) {
+    setPickList((previousList) => ({
+      ...previousList,
+      checkedProductIds: isChecked
+        ? [...previousList.checkedProductIds, productId]
+        : previousList.checkedProductIds.filter(
+            (checkedId) => checkedId !== productId,
+          ),
+    }));
   }
 
   function handleSearchChange(newSearchText: string) {
@@ -85,82 +139,142 @@ export default function App() {
     }))
     .filter((productGroup) => productGroup.products.length > 0);
 
+  const productsToPick = productGroups
+    .flatMap((group) => group.products)
+    .filter((product) => quantities[product.id] > 0);
+
   return (
     <main>
       <header>
         <p className="app-name">MerchMate</p>
-        <h1>Shelf check</h1>
+        <h1>{activeView === "shelf" ? "Shelf check" : "Pick list"}</h1>
       </header>
 
-      <label htmlFor="product-search">Search products</label>
-      <input
-        id="product-search"
-        type="search"
-        value={searchText}
-        onChange={(event) => handleSearchChange(event.target.value)}
-        placeholder="Try Sprite"
-      />
+      <nav className="view-buttons" aria-label="MerchMate screens">
+        <button
+          type="button"
+          aria-pressed={activeView === "shelf"}
+          onClick={() => setActiveView("shelf")}
+        >
+          Shelf check
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeView === "pick"}
+          onClick={() => setActiveView("pick")}
+        >
+          Pick list ({productsToPick.length})
+        </button>
+      </nav>
 
-      {matchingProductGroups.length === 0 && <p>No products found.</p>}
+      {activeView === "shelf" ? (
+        <>
+          <label htmlFor="product-search">Search products</label>
+          <input
+            id="product-search"
+            type="search"
+            value={searchText}
+            onChange={(event) => handleSearchChange(event.target.value)}
+            placeholder="Try Sprite"
+          />
 
-      {matchingProductGroups.map((productGroup) => {
-        const isGroupOpen = openPackageGroups.includes(
-          productGroup.packageFormat,
-        );
+          {matchingProductGroups.length === 0 && <p>No products found.</p>}
 
-        return (
-          <section className="package-group" key={productGroup.packageFormat}>
-            <h2>
-              <button
-                type="button"
-                aria-expanded={isGroupOpen}
-                onClick={() =>
-                  handlePackageGroupClick(productGroup.packageFormat)
-                }
+          {matchingProductGroups.map((productGroup) => {
+            const isGroupOpen = openPackageGroups.includes(
+              productGroup.packageFormat,
+            );
+
+            return (
+              <section
+                className="package-group"
+                key={productGroup.packageFormat}
               >
-                {productGroup.packageFormat}
-                <span aria-hidden="true">{isGroupOpen ? "−" : "+"}</span>
-              </button>
-            </h2>
+                <h2>
+                  <button
+                    type="button"
+                    aria-expanded={isGroupOpen}
+                    onClick={() =>
+                      handlePackageGroupClick(productGroup.packageFormat)
+                    }
+                  >
+                    {productGroup.packageFormat}
+                    <span aria-hidden="true">{isGroupOpen ? "−" : "+"}</span>
+                  </button>
+                </h2>
 
-            {isGroupOpen && (
-              <ul>
-                {productGroup.products.map((product) => {
-                  const quantity = quantities[product.id] ?? 0;
+                {isGroupOpen && (
+                  <ul>
+                    {productGroup.products.map((product) => {
+                      const quantity = quantities[product.id] ?? 0;
 
-                  return (
-                    <li className="product-row" key={product.id}>
-                      <div>
-                        <strong>{product.name}</strong>
-                        <small>Pick by {product.pickingUnit}</small>
-                      </div>
+                      return (
+                        <li className="product-row" key={product.id}>
+                          <div>
+                            <strong>{product.name}</strong>
+                            <small>Pick by {product.pickingUnit}</small>
+                          </div>
 
-                      <div className="quantity-controls">
-                        <button
-                          type="button"
-                          aria-label={`Decrease ${product.name}, ${productGroup.packageFormat}`}
-                          disabled={quantity === 0}
-                          onClick={() => handleQuantityChange(product.id, -1)}
-                        >
-                          −
-                        </button>
-                        <span>{quantity}</span>
-                        <button
-                          type="button"
-                          aria-label={`Increase ${product.name}, ${productGroup.packageFormat}`}
-                          onClick={() => handleQuantityChange(product.id, 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+                          <div className="quantity-controls">
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${product.name}, ${productGroup.packageFormat}`}
+                              disabled={quantity === 0}
+                              onClick={() =>
+                                handleQuantityChange(product.id, -1)
+                              }
+                            >
+                              −
+                            </button>
+                            <span>{quantity}</span>
+                            <button
+                              type="button"
+                              aria-label={`Increase ${product.name}, ${productGroup.packageFormat}`}
+                              onClick={() =>
+                                handleQuantityChange(product.id, 1)
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </>
+      ) : (
+        <section aria-label="Products to pick">
+          {productsToPick.length === 0 ? (
+            <p>Add a quantity on Shelf check to start your pick list.</p>
+          ) : (
+            <ul className="pick-list">
+              {productsToPick.map((product) => (
+                <li key={product.id}>
+                  <label className="pick-row">
+                    <input
+                      type="checkbox"
+                      checked={checkedProductIds.includes(product.id)}
+                      onChange={(event) =>
+                        handleProductCheck(product.id, event.target.checked)
+                      }
+                    />
+                    <span>
+                      <strong>{product.name}</strong>
+                      <small>
+                        {quantities[product.id]} × {product.pickingUnit}
+                      </small>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </main>
   );
 }
